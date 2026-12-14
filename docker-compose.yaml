@@ -13,4 +13,4 @@ services:
       - clinicflow_data:/var/lib/postgresql/data
 
 volumes:
-  clinicflow_data:y
+  clinicflow_data:
