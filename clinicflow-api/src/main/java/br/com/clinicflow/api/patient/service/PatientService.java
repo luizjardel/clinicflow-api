@@ -12,9 +12,10 @@ import br.com.clinicflow.api.shared.exception.PhoneAlreadyRegisteredException;
 import br.com.clinicflow.api.user.domain.Role;
 import br.com.clinicflow.api.user.domain.User;
 import br.com.clinicflow.api.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -38,18 +39,24 @@ public class PatientService {
 
     public void verificarTelefone(String phone) {
         if (patientRepository.existsByPhone(phone)) {
-            throw new PhoneAlreadyRegisteredException("Telefone já cadastrado!");
+            throw new PhoneAlreadyRegisteredException(
+                    "Telefone já cadastrado!"
+            );
         }
     }
 
     public void verificarEmail(String email) {
         if (userRepository.existsByEmail(email)) {
-            throw new EmailAlreadyRegisteredException("E-mail já cadastrado!");
+            throw new EmailAlreadyRegisteredException(
+                    "E-mail já cadastrado!"
+            );
         }
     }
 
     @Transactional
-    public void cadastrarPaciente(PatientRegistrationDTO patientRegistrationDTO) {
+    public void cadastrarPaciente(
+            PatientRegistrationDTO patientRegistrationDTO
+    ) {
         verificarEmail(patientRegistrationDTO.email());
         verificarTelefone(patientRegistrationDTO.phone());
 
@@ -71,42 +78,38 @@ public class PatientService {
         patientRepository.save(patient);
     }
 
+    @Transactional(readOnly = true)
     public List<PatientResponseDTO> listarPacientes() {
         return patientRepository.findAllByActiveTrue()
                 .stream()
-                .map(patient -> new PatientResponseDTO(
-                        patient.getId(),
-                        patient.getFullName(),
-                        patient.getPhone(),
-                        patient.getBirthDate()
-                ))
+                .map(this::toResponseDTO)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public PatientResponseDTO buscarPacientePorId(UUID id) {
         Patient patient = patientRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new PatientNotFoundException(
                         "Paciente não encontrado!"
                 ));
 
-        return new PatientResponseDTO(
-                patient.getId(),
-                patient.getFullName(),
-                patient.getPhone(),
-                patient.getBirthDate()
-        );
+        return toResponseDTO(patient);
     }
 
     @Transactional
-    public PatientResponseDTO atualizarPaciente(UUID id, PatientUpdateDTO dto) {
-
+    public PatientResponseDTO atualizarPaciente(
+            UUID id,
+            PatientUpdateDTO dto
+    ) {
         Patient patient = patientRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new PatientNotFoundException(
                         "Paciente não encontrado!"
                 ));
 
         if (patientRepository.existsByPhoneAndIdNot(dto.phone(), id)) {
-            throw new PhoneAlreadyRegisteredException("Telefone já cadastrado!");
+            throw new PhoneAlreadyRegisteredException(
+                    "Telefone já cadastrado!"
+            );
         }
 
         patient.atualizarDados(
@@ -115,17 +118,11 @@ public class PatientService {
                 dto.birthDate()
         );
 
-        return new PatientResponseDTO(
-                patient.getId(),
-                patient.getFullName(),
-                patient.getPhone(),
-                patient.getBirthDate()
-        );
+        return toResponseDTO(patient);
     }
 
     @Transactional
     public void desativarPaciente(UUID id) {
-
         Patient patient = patientRepository.findById(id)
                 .orElseThrow(() -> new PatientNotFoundException(
                         "Paciente não encontrado!"
@@ -137,7 +134,6 @@ public class PatientService {
 
     @Transactional
     public void reativarPaciente(UUID id) {
-
         Patient patient = patientRepository.findById(id)
                 .orElseThrow(() -> new PatientNotFoundException(
                         "Paciente não encontrado!"
@@ -145,5 +141,14 @@ public class PatientService {
 
         patient.reativar();
         patient.getUser().reativar();
+    }
+
+    private PatientResponseDTO toResponseDTO(Patient patient) {
+        return new PatientResponseDTO(
+                patient.getId(),
+                patient.getFullName(),
+                patient.getPhone(),
+                patient.getBirthDate()
+        );
     }
 }
