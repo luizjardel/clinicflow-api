@@ -1,9 +1,12 @@
+
 package br.com.clinicflow.api.appointment.controller;
 
 import br.com.clinicflow.api.appointment.dto.AppointmentRequestDTO;
 import br.com.clinicflow.api.appointment.dto.AppointmentResponseDTO;
 import br.com.clinicflow.api.appointment.service.AppointmentService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -60,12 +63,29 @@ public class AppointmentController {
         return appointmentService.concluirAgendamento(id, authentication);
     }
 
+    @GetMapping("/hoje")
+    public List<AppointmentResponseDTO> listarAgendamentosDeHoje(
+            Authentication authentication
+    ) {
+        return appointmentService.listarAgendamentosDeHoje(authentication);
+    }
+
+    @GetMapping("/proximos")
+    public List<AppointmentResponseDTO> listarProximosAgendamentos(
+            Authentication authentication
+    ) {
+        return appointmentService.listarProximosAgendamentos(authentication);
+    }
+
     @GetMapping("/paciente/{patientId}")
     public List<AppointmentResponseDTO> listarPorPaciente(
             @PathVariable UUID patientId,
             Authentication authentication
     ) {
-        return appointmentService.listarAgendamentosPorPaciente(patientId, authentication);
+        return appointmentService.listarAgendamentosPorPaciente(
+                patientId,
+                authentication
+        );
     }
 
     @GetMapping("/medico/{doctorId}")
@@ -73,6 +93,9 @@ public class AppointmentController {
             @PathVariable UUID doctorId,
             Authentication authentication
     ) {
-        return appointmentService.listarAgendamentosPorMedico(doctorId, authentication);
+        return appointmentService.listarAgendamentosPorMedico(
+                doctorId,
+                authentication
+        );
     }
 }

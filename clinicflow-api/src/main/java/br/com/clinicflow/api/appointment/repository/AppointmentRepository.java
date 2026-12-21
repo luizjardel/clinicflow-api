@@ -57,6 +57,40 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
             @Param("now") LocalDateTime now
     );
 
+    @Query("""
+        SELECT a FROM Appointment a
+        WHERE a.appointmentDate = :date
+        AND (
+            a.status = 'CONFIRMED'
+            OR (
+                a.status = 'PENDING'
+                AND a.reservationExpiresAt > :now
+            )
+        )
+        ORDER BY a.startTime ASC
+    """)
+    List<Appointment> findAppointmentsForToday(
+            @Param("date") LocalDate date,
+            @Param("now") LocalDateTime now
+    );
+
+    @Query("""
+        SELECT a FROM Appointment a
+        WHERE a.appointmentDate >= :today
+        AND (
+            a.status = 'CONFIRMED'
+            OR (
+                a.status = 'PENDING'
+                AND a.reservationExpiresAt > :now
+            )
+        )
+        ORDER BY a.appointmentDate ASC, a.startTime ASC
+    """)
+    List<Appointment> findUpcomingAppointments(
+            @Param("today") LocalDate today,
+            @Param("now") LocalDateTime now
+    );
+
     List<Appointment> findAllByStatusAndReservationExpiresAtLessThanEqual(
             AppointmentStatus status,
             LocalDateTime now

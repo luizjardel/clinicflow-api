@@ -83,7 +83,6 @@ public class AppointmentService {
             );
         }
 
-        // Bloqueia primeiro o paciente.
         Patient patient = patientRepository.findByIdWithLock(patientId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Paciente não encontrado!"
@@ -95,7 +94,6 @@ public class AppointmentService {
             );
         }
 
-        // Depois bloqueia o médico.
         Doctor doctor = doctorRepository.findByIdWithLock(doctorId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Médico não encontrado!"
@@ -107,7 +105,6 @@ public class AppointmentService {
             );
         }
 
-        // Verifica a disponibilidade do médico.
         DayOfWeek dayOfWeek = appointmentDate.getDayOfWeek();
 
         List<DoctorAvailability> disponibilidades =
@@ -158,7 +155,6 @@ public class AppointmentService {
             );
         }
 
-        // Verifica conflitos na agenda do médico.
         List<Appointment> agendamentosMedico =
                 appointmentRepository.findBlockingAppointments(
                         doctorId,
@@ -179,7 +175,6 @@ public class AppointmentService {
             }
         }
 
-        // Verifica conflitos na agenda do paciente.
         List<Appointment> agendamentosPaciente =
                 appointmentRepository.findBlockingAppointmentsByPatient(
                         patientId,
@@ -323,6 +318,48 @@ public class AppointmentService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<AppointmentResponseDTO> listarAgendamentosDeHoje(
+            Authentication authentication
+    ) {
+        validarAutenticacao(authentication);
+
+        if (!temPerfil(authentication, "ADMIN", "RECEPTIONIST")) {
+            throw acessoNegado();
+        }
+
+        LocalDateTime agora = LocalDateTime.now();
+
+        return appointmentRepository.findAppointmentsForToday(
+                        agora.toLocalDate(),
+                        agora
+                )
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AppointmentResponseDTO> listarProximosAgendamentos(
+            Authentication authentication
+    ) {
+        validarAutenticacao(authentication);
+
+        if (!temPerfil(authentication, "ADMIN", "RECEPTIONIST")) {
+            throw acessoNegado();
+        }
+
+        LocalDateTime agora = LocalDateTime.now();
+
+        return appointmentRepository.findUpcomingAppointments(
+                        agora.toLocalDate(),
+                        agora
+                )
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
     private void validarPermissaoCriarReserva(
             UUID patientId,
             UUID doctorId,
@@ -431,7 +468,7 @@ public class AppointmentService {
                 appointment.getPatient().getId(),
                 appointment.getPatient().getFullName(),
                 appointment.getDoctor().getId(),
-                "Dr. " + appointment.getDoctor().getFullName(),
+                appointment.getDoctor().getFullName(),
                 appointment.getAppointmentDate(),
                 appointment.getStartTime(),
                 appointment.getEndTime(),
