@@ -63,6 +63,13 @@ public class AppointmentController {
         return appointmentService.concluirAgendamento(id, authentication);
     }
 
+    @GetMapping
+    public List<AppointmentResponseDTO> listarTodosAgendamentos(
+            Authentication authentication
+    ) {
+        return appointmentService.listarTodosAgendamentos(authentication);
+    }
+
     @GetMapping("/hoje")
     public List<AppointmentResponseDTO> listarAgendamentosDeHoje(
             Authentication authentication

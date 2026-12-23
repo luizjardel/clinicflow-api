@@ -17,6 +17,8 @@ import java.util.UUID;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID> {
 
+    List<Appointment> findAllByOrderByAppointmentDateAscStartTimeAsc();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM Appointment a WHERE a.id = :id")
     Optional<Appointment> findByIdWithLock(@Param("id") UUID id);

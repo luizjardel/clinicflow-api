@@ -360,6 +360,24 @@ public class AppointmentService {
                 .toList();
     }
 
+    // NOVO MÉTODO: histórico completo de agendamentos.
+    @Transactional(readOnly = true)
+    public List<AppointmentResponseDTO> listarTodosAgendamentos(
+            Authentication authentication
+    ) {
+        validarAutenticacao(authentication);
+
+        if (!temPerfil(authentication, "ADMIN", "RECEPTIONIST")) {
+            throw acessoNegado();
+        }
+
+        return appointmentRepository
+                .findAllByOrderByAppointmentDateAscStartTimeAsc()
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
     private void validarPermissaoCriarReserva(
             UUID patientId,
             UUID doctorId,

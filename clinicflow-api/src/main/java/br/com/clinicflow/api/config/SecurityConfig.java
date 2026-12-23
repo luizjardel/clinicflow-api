@@ -94,7 +94,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Requisições CORS (preflight)
+                        // REQUISIÇÕES CORS (PREFLIGHT)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // AUTENTICAÇÃO
@@ -152,6 +152,22 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.PATCH, "/medicos/**")
+                        .hasRole("ADMIN")
+
+                        // RECEPCIONISTAS
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/recepcionistas",
+                                "/recepcionistas/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/recepcionistas")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/recepcionistas/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PATCH, "/recepcionistas/**")
                         .hasRole("ADMIN")
 
                         // DISPONIBILIDADES
