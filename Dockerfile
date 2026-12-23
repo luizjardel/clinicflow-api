@@ -1,13 +1,15 @@
+
+# Etapa 1: compilação
 FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY pom.xml .
-COPY src ./src
+COPY clinicflow-api/pom.xml .
+COPY clinicflow-api/src ./src
 
 RUN mvn clean package -DskipTests
 
-# Etapa 2: execução da aplicação
+# Etapa 2: execução
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
