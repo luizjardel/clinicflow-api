@@ -3,6 +3,7 @@ package br.com.clinicflow.api.config;
 
 import br.com.clinicflow.api.auth.security.JwtAuthenticationFilter;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -96,6 +97,9 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+
+                        // TRATAMENTO DE ERROS
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                         // REQUISIÇÕES CORS (PREFLIGHT)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -209,7 +213,6 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/agendamentos/medico/**"
                         ).hasAnyRole("ADMIN", "RECEPTIONIST", "DOCTOR")
-
 
                         .anyRequest().authenticated()
                 )
