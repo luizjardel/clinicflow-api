@@ -72,13 +72,10 @@ public class SecurityConfig {
 
         return http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
-
                 .csrf(csrf -> csrf.disable())
-
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 (request, response, authException) ->
@@ -95,7 +92,6 @@ public class SecurityConfig {
                                         )
                         )
                 )
-
                 .authorizeHttpRequests(auth -> auth
 
                         // TRATAMENTO DE ERROS
@@ -153,7 +149,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/medicos")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("ADMIN", "RECEPTIONIST")
 
                         .requestMatchers(HttpMethod.DELETE, "/medicos/**")
                         .hasRole("ADMIN")
@@ -216,12 +212,10 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated()
                 )
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 )
-
                 .build();
     }
 
