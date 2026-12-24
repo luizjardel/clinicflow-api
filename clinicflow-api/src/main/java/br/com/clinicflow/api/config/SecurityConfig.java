@@ -140,7 +140,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/especialidades")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("ADMIN", "RECEPTIONIST")
 
                         .requestMatchers(HttpMethod.DELETE, "/especialidades/**")
                         .hasRole("ADMIN")
