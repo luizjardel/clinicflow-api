@@ -1,10 +1,19 @@
-# ClinicFlow 🏥
+# ClinicFlow API 🏥
 
-API REST para gerenciamento de uma clínica médica, desenvolvida com **Java e Spring Boot**.
+API REST para gerenciamento de uma clínica médica, desenvolvida com **Java 21 e Spring Boot**.
 
 O **ClinicFlow** é um projeto de portfólio desenvolvido com o objetivo de aplicar conceitos de desenvolvimento backend, arquitetura de aplicações, segurança, persistência de dados e construção de APIs REST, simulando as principais necessidades de gerenciamento de uma clínica médica.
 
-> 🚧 Backend implementado. Projeto em desenvolvimento, com frontend planejado.
+O sistema conta com autenticação, controle de acesso por perfil, gerenciamento de pacientes, médicos, especialidades, disponibilidades e agendamentos.
+
+## 🌐 Demonstração
+
+- **Aplicação:** https://clinicflow-web.devluizjardel.workers.dev
+- **API:** https://clinicflow-api-3d61.onrender.com
+- **Swagger UI:** https://clinicflow-api-3d61.onrender.com/swagger
+- **Documentação OpenAPI:** https://clinicflow-api-3d61.onrender.com/api-docs
+
+> **Observação:** a API está hospedada no Render. No plano gratuito, o serviço pode entrar em suspensão após períodos de inatividade, aumentando o tempo da primeira requisição.
 
 ## 🛠️ Tecnologias
 
@@ -229,19 +238,18 @@ Para executar a suíte de testes:
 
 Os testes utilizam uma configuração específica de aplicação e um banco de dados separado (`clinicflow_test`), evitando utilizar o banco principal durante sua execução.
 
-## 📌 Próximos passos
+## 🚀 Melhorias futuras
 
-- Desenvolvimento do frontend.
-- Integração entre frontend e backend.
-- Melhorias na experiência de utilização.
-- Evolução da cobertura de testes.
-- Aprimoramentos na documentação e na infraestrutura.
+- Ampliação da cobertura de testes automatizados.
+- Evolução das regras de segurança e autorização.
+- Melhorias na observabilidade e no monitoramento da aplicação.
+- Aprimoramento contínuo da documentação técnica.
 
 ## 👨‍💻 Autor
 
 **Luiz Jardel**
 
-Estudante de Análise e Desenvolvimento de Sistemas, com foco em desenvolvimento Backend e Java.
+Estudante de Análise e Desenvolvimento de Sistemas, com foco em desenvolvimento Backend e Engenharia de Software.
 
 - GitHub: https://github.com/luizjardel
 
