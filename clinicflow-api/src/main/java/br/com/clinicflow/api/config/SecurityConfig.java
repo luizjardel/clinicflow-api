@@ -210,7 +210,7 @@ public class SecurityConfig {
                                 "/agendamentos/medico/**"
                         ).hasAnyRole("ADMIN", "RECEPTIONIST", "DOCTOR")
 
-                        // DEMAIS ROTAS
+
                         .anyRequest().authenticated()
                 )
 
